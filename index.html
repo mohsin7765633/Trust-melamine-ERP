@@ -1,1 +1,201 @@
+<!DOCTYPE html>
 
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Trust Melamine ERP</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
+
+main{max-width:700px;margin:auto;padding:24px}
+
+h1{color:#e5c47a;font-size:26px}
+
+p{color:#aab8cc}
+
+section{background:#172438;padding:22px;border-radius:16px;margin:18px 0}
+
+input,button{width:100%;padding:15px;margin:8px 0;border-radius:9px;font-size:16px}
+
+input{background:#0b1220;color:white;border:1px solid #526176}
+
+button{background:#e5c47a;color:#101827;border:0;font-weight:bold}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.tile{background:#172438;padding:20px;border-radius:12px}
+
+small{color:#aab8cc}
+
+[hidden]{display:none!important}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>TRUST MELAMINE</h1>
+
+<p>Factory Management System</p>
+
+<section id="login">
+
+<h2>Secure Login</h2>
+
+<form id="loginForm">
+
+<input id="email" type="email" placeholder="Email" required>
+
+<input id="password" type="password" placeholder="Password" required>
+
+<button type="submit">Login</button>
+
+</form>
+
+</section>
+
+<p id="status" role="status">Connecting...</p>
+
+<div id="dashboard" hidden>
+
+<h2>Dashboard — ڈیش بورڈ</h2>
+
+<div class="grid">
+
+<div class="tile">Raw Material<br>خام مال<br><small>Coming next</small></div>
+
+<div class="tile">Production<br>پروڈکشن<br><small>Coming next</small></div>
+
+<div class="tile">Workers<br>مزدوری<br><small>Coming next</small></div>
+
+<div class="tile">Stock<br>اسٹاک<br><small>Coming next</small></div>
+
+<div class="tile">Sales<br>فروخت<br><small>Coming next</small></div>
+
+<div class="tile">Purchases<br>خریداری<br><small>Coming next</small></div>
+
+<div class="tile">Expenses<br>اخراجات<br><small>Coming next</small></div>
+
+<div class="tile">Accounts<br>حساب کتاب<br><small>Coming next</small></div>
+
+</div>
+
+<button id="test">Test Database Connection</button>
+
+<button id="logout">Logout</button>
+
+</div>
+
+</main>
+
+<script type="module">
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {getFirestore,doc,getDocFromServer} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig={
+
+apiKey:"AIzaSyC3ZdajWscPwZevU_G_BMVpsCkMCmQ9aUY",
+
+authDomain:"trust-melamine-erp.firebaseapp.com",
+
+projectId:"trust-melamine-erp",
+
+storageBucket:"trust-melamine-erp.firebasestorage.app",
+
+messagingSenderId:"231609580578",
+
+appId:"1:231609580578:web:c84f5d469d08f05ec45e7b"
+
+};
+
+const app=initializeApp(firebaseConfig);
+
+const auth=getAuth(app);
+
+const db=getFirestore(app);
+
+const el=id=>document.getElementById(id);
+
+const owner="A2gmfZY6AagZfJToX7QuC5rI7Jk2";
+
+el("loginForm").onsubmit=async e=>{
+
+e.preventDefault();
+
+el("status").textContent="Signing in...";
+
+try{
+
+await signInWithEmailAndPassword(auth,el("email").value,el("password").value);
+
+el("password").value="";
+
+}catch(error){
+
+el("status").textContent="Login failed: "+error.code;
+
+}
+
+};
+
+onAuthStateChanged(auth,async user=>{
+
+const allowed=user && user.uid===owner;
+
+el("login").hidden=!!allowed;
+
+el("dashboard").hidden=!allowed;
+
+if(user && !allowed){
+
+await signOut(auth);
+
+el("status").textContent="Access denied";
+
+return;
+
+}
+
+el("status").textContent=allowed?"Login successful":"Please sign in";
+
+});
+
+el("test").onclick=async()=>{
+
+try{
+
+await getDocFromServer(doc(db,"system","connection"));
+
+el("status").textContent="Firebase database read successful";
+
+}catch(error){
+
+el("status").textContent="Database error: "+error.code;
+
+}
+
+};
+
+el("logout").onclick=()=>signOut(auth);
+
+</script>
+
+</body>
+
+</html>
